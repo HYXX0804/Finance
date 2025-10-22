@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}傳票登錄 - {{ system_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">
+                    <i class="fas fa-file-invoice me-2"></i>傳票登錄
+                </h1>
+                <p class="text-muted mb-0">建立會計分錄，確保借貸平衡</p>
+            </div>
+            <div>
+                <button type="button" class="btn btn-outline-secondary me-2" onclick="saveDraft()">
+                    <i class="fas fa-save me-2"></i>存草稿
+                </button>
+                <button type="button" class="btn btn-primary" onclick="submitJournal()">
+                    <i class="fas fa-paper-plane me-2"></i>送審
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('finance.new_journal') }}" id="journalForm">
+    <!-- 傳票基本資訊 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>傳票基本資訊
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="journal_date" class="form-label">傳票日期 *</label>
+                            <input type="date" class="form-control" id="journal_date" name="journal_date" 
+                                   value="{{ moment().format('YYYY-MM-DD') }}" required>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label for="description" class="form-label">摘要 *</label>
+                            <input type="text" class="form-control" id="description" name="description" 
+                                   placeholder="請輸入傳票摘要" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 傳票明細 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-list me-2"></i>傳票明細
+                        </h5>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addDetailRow()">
+                            <i class="fas fa-plus me-1"></i>新增明細
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="detailsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="25%">會計科目</th>
+                                    <th width="15%">借方金額</th>
+                                    <th width="15%">貸方金額</th>
+                                    <th width="15%">專案代號</th>
+                                    <th width="20%">說明</th>
+                                    <th width="10%">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailsBody">
+                                <tr class="detail-row">
+                                    <td>
+                                        <select class="form-select" name="account_id" required>
+                                            <option value="">請選擇科目</option>
+                                            {% for account in accounts %}
+                                                <option value="{{ account.AccountID }}">
+                                                    {{ account.AccountID }} - {{ account.AccountName }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control debit-amount" name="debit" 
+                                               step="0.01" min="0" placeholder="0.00">
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control credit-amount" name="credit" 
+                                               step="0.01" min="0" placeholder="0.00">
+                                    </td>
+                                    <td>
+                                        <select class="form-select" name="project_id">
+                                            <option value="">請選擇專案</option>
+                                            {% for project in projects %}
+                                                <option value="{{ project.ProjectID }}">
+                                                    {{ project.ProjectName }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="detail_description" 
+                                               placeholder="明細說明">
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeDetailRow(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="2" class="text-end fw-bold">借方總額：</td>
+                                    <td colspan="1" class="fw-bold text-primary" id="totalDebit">0.00</td>
+                                    <td colspan="2" class="text-end fw-bold">貸方總額：</td>
+                                    <td colspan="1" class="fw-bold text-primary" id="totalCredit">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-end fw-bold">差額：</td>
+                                    <td colspan="4" class="fw-bold" id="balance">0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隱藏欄位 -->
+    <input type="hidden" id="status" name="status" value="draft">
+</form>
+
+<!-- 操作提示 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h6 class="alert-heading">
+                <i class="fas fa-lightbulb me-2"></i>操作提示
+            </h6>
+            <ul class="mb-0">
+                <li>每筆明細只能有借方或貸方金額，不能同時有兩者</li>
+                <li>傳票的借方總額必須等於貸方總額</li>
+                <li>存草稿後可以稍後繼續編輯，送審後需要核准才能修改</li>
+                <li>建議在摘要中清楚說明此筆交易的目的</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let detailRowCount = 1;
+
+// 新增明細行
+function addDetailRow() {
+    const tbody = document.getElementById('detailsBody');
+    const newRow = tbody.querySelector('.detail-row').cloneNode(true);
+    
+    // 清空新行的值
+    newRow.querySelectorAll('input, select').forEach(element => {
+        element.value = '';
+    });
+    
+    tbody.appendChild(newRow);
+    detailRowCount++;
+    
+    // 綁定事件
+    bindRowEvents(newRow);
+}
+
+// 移除明細行
+function removeDetailRow(button) {
+    const tbody = document.getElementById('detailsBody');
+    if (tbody.children.length > 1) {
+        button.closest('tr').remove();
+        calculateTotals();
+    } else {
+        alert('至少需要一筆明細');
+    }
+}
+
+// 綁定行事件
+function bindRowEvents(row) {
+    const debitInput = row.querySelector('.debit-amount');
+    const creditInput = row.querySelector('.credit-amount');
+    
+    debitInput.addEventListener('input', function() {
+        if (this.value > 0) {
+            creditInput.value = '';
+        }
+        calculateTotals();
+    });
+    
+    creditInput.addEventListener('input', function() {
+        if (this.value > 0) {
+            debitInput.value = '';
+        }
+        calculateTotals();
+    });
+}
+
+// 計算總額
+function calculateTotals() {
+    let totalDebit = 0;
+    let totalCredit = 0;
+    
+    document.querySelectorAll('.debit-amount').forEach(input => {
+        totalDebit += parseFloat(input.value) || 0;
+    });
+    
+    document.querySelectorAll('.credit-amount').forEach(input => {
+        totalCredit += parseFloat(input.value) || 0;
+    });
+    
+    document.getElementById('totalDebit').textContent = totalDebit.toFixed(2);
+    document.getElementById('totalCredit').textContent = totalCredit.toFixed(2);
+    
+    const balance = totalDebit - totalCredit;
+    const balanceElement = document.getElementById('balance');
+    
+    if (Math.abs(balance) < 0.01) {
+        balanceElement.textContent = '平衡 ✓';
+        balanceElement.className = 'fw-bold text-success';
+    } else {
+        balanceElement.textContent = balance.toFixed(2);
+        balanceElement.className = 'fw-bold text-danger';
+    }
+}
+
+// 存草稿
+function saveDraft() {
+    document.getElementById('status').value = 'draft';
+    document.getElementById('journalForm').submit();
+}
+
+// 送審
+function submitJournal() {
+    // 檢查借貸平衡
+    const balance = parseFloat(document.getElementById('balance').textContent);
+    if (Math.abs(balance) >= 0.01) {
+        alert('傳票借貸不平衡，無法送審');
+        return;
+    }
+    
+    // 檢查必填欄位
+    const description = document.getElementById('description').value.trim();
+    if (!description) {
+        alert('請輸入傳票摘要');
+        return;
+    }
+    
+    // 檢查是否有明細
+    let hasDetails = false;
+    document.querySelectorAll('.detail-row').forEach(row => {
+        const accountSelect = row.querySelector('select[name="account_id"]');
+        const debitInput = row.querySelector('.debit-amount');
+        const creditInput = row.querySelector('.credit-amount');
+        
+        if (accountSelect.value && (debitInput.value || creditInput.value)) {
+            hasDetails = true;
+        }
+    });
+    
+    if (!hasDetails) {
+        alert('請至少輸入一筆明細');
+        return;
+    }
+    
+    document.getElementById('status').value = 'submitted';
+    document.getElementById('journalForm').submit();
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 綁定所有現有行的事件
+    document.querySelectorAll('.detail-row').forEach(row => {
+        bindRowEvents(row);
+    });
+    
+    // 設定預設日期為今天
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('journal_date').value = today;
+});
+</script>
+{% endblock %}

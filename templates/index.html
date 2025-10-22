@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}首頁 - {{ system_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 系統統計卡片 -->
+    <div class="col-12">
+        <h1 class="display-6 fw-bold text-center mb-5">
+            <i class="fas fa-chart-line me-3"></i>系統總覽
+        </h1>
+    </div>
+    
+    <!-- 統計卡片 -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <div class="stats-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <h3 class="card-title text-primary fw-bold">{{ stats.total_vouchers }}</h3>
+                <p class="card-text text-muted">總傳票數</p>
+                <small class="text-muted">{{ stats.pending_vouchers }} 筆待審核</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <div class="stats-icon bg-success text-white rounded-circle mx-auto mb-3">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h3 class="card-title text-success fw-bold">{{ stats.total_projects }}</h3>
+                <p class="card-text text-muted">專案總數</p>
+                <small class="text-muted">{{ stats.active_projects }} 個進行中</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <div class="stats-icon bg-info text-white rounded-circle mx-auto mb-3">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <h3 class="card-title text-info fw-bold">{{ stats.total_suppliers }}</h3>
+                <p class="card-text text-muted">合作廠商</p>
+                <small class="text-muted">供應商管理</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <div class="stats-icon bg-warning text-white rounded-circle mx-auto mb-3">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3 class="card-title text-warning fw-bold">{{ stats.total_employees }}</h3>
+                <p class="card-text text-muted">員工總數</p>
+                <small class="text-muted">人事管理</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快速操作區域 -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="h4 fw-bold mb-4">
+            <i class="fas fa-bolt me-2"></i>快速操作
+        </h2>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="{{ url_for('finance.new_journal') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0 quick-action-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-plus-circle fa-2x text-primary mb-3"></i>
+                    <h5 class="card-title">新增傳票</h5>
+                    <p class="card-text text-muted">建立會計分錄</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="{{ url_for('purchase.new_request') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0 quick-action-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-clipboard-list fa-2x text-success mb-3"></i>
+                    <h5 class="card-title">請購申請</h5>
+                    <p class="card-text text-muted">建立請購單</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="{{ url_for('project.new_project') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0 quick-action-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-folder-plus fa-2x text-info mb-3"></i>
+                    <h5 class="card-title">新增專案</h5>
+                    <p class="card-text text-muted">建立專案檔案</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="{{ url_for('audit.new_issue') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0 quick-action-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                    <h5 class="card-title">異常通報</h5>
+                    <p class="card-text text-muted">通報系統異常</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- 最近活動 -->
+<div class="row mt-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clock me-2"></i>最近活動
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-primary"></div>
+                        <div class="timeline-content">
+                            <h6 class="timeline-title">傳票核准</h6>
+                            <p class="timeline-text text-muted">傳票 #001234 已核准</p>
+                            <small class="text-muted">2 小時前</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <h6 class="timeline-title">採購單建立</h6>
+                            <p class="timeline-text text-muted">採購單 #PO-2024-001 已建立</p>
+                            <small class="text-muted">4 小時前</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-info"></div>
+                        <div class="timeline-content">
+                            <h6 class="timeline-title">專案更新</h6>
+                            <p class="timeline-text text-muted">專案「中華電信5G建設」進度更新</p>
+                            <small class="text-muted">1 天前</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>系統狀態
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                    <span>資料庫連線</span>
+                    <span class="badge bg-success">正常</span>
+                </div>
+                <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                    <span>系統負載</span>
+                    <span class="badge bg-success">低</span>
+                </div>
+                <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                    <span>異常追蹤</span>
+                    <span class="badge bg-warning">{{ stats.pending_issues }} 筆待處理</span>
+                </div>
+                <div class="status-item d-flex justify-content-between align-items-center">
+                    <span>最後備份</span>
+                    <span class="text-muted">今天 02:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.stats-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.quick-action-card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-5px);
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #e9ecef;
+}
+
+.timeline-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.timeline-text {
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+}
+
+.status-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.status-item:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %}
